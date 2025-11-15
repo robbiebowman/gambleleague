@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Betting League MVP</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 2rem;
+            background: #0d0d12;
+            color: #f5f5f5;
+        }
+
+        h1, h2 {
+            color: #68d391;
+        }
+
+        a {
+            color: #68d391;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+
+        th, td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.75rem;
+            text-align: left;
+        }
+
+        th {
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+        }
+
+        .card {
+            background: rgba(19, 19, 32, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 1.75rem;
+            margin-block: 1.5rem;
+            box-shadow: 0 18px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        code {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.2rem 0.4rem;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Betting League MVP (Spring Boot)</h1>
+    <p>Use this API-first application to track friendly wagering competitions.</p>
+</header>
+
+<section class="card">
+    <h2>Quick Start</h2>
+    <ol>
+        <li>Set the <code>spring.datasource</code> properties in <code>src/main/resources/application.yml</code>.</li>
+        <li>Create your users (kings &amp; players) in the database, then run the app with <code>./mvnw spring-boot:run</code>.</li>
+        <li>Use the REST endpoints (documented below) or your own UI to manage leagues.</li>
+    </ol>
+</section>
+
+<section class="card">
+    <h2>REST Endpoints</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>Method</th>
+            <th>Path</th>
+            <th>Description</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>GET</td>
+            <td><code>/api/leagues</code></td>
+            <td>List leagues with aggregated standings highlights.</td>
+        </tr>
+        <tr>
+            <td>POST</td>
+            <td><code>/api/leagues</code></td>
+            <td>Create a new league (name, bankroll, rules, etc.).</td>
+        </tr>
+        <tr>
+            <td>GET</td>
+            <td><code>/api/leagues/{id}</code></td>
+            <td>Full league dashboard: players, bets, standings, totals.</td>
+        </tr>
+        <tr>
+            <td>POST</td>
+            <td><code>/api/leagues/{id}/players</code></td>
+            <td>Add a player to the league.</td>
+        </tr>
+        <tr>
+            <td>POST</td>
+            <td><code>/api/leagues/{id}/bets</code></td>
+            <td>Log a bet for a league player.</td>
+        </tr>
+        <tr>
+            <td>POST</td>
+            <td><code>/api/bets/{betId}/settle</code></td>
+            <td>Settle a bet (won/lost/push/void) with optional profit override.</td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="card">
+    <h2>Current Leagues</h2>
+    <div th:if="${#lists.isEmpty(leagues)}">
+        <p>No leagues yet. POST to <code>/api/leagues</code> to create one.</p>
+    </div>
+    <div th:if="${!#lists.isEmpty(leagues)}">
+        <table>
+            <thead>
+            <tr>
+                <th>Name</th>
+            <th>King</th>
+                <th>Players</th>
+                <th>Total Wagered</th>
+                <th>Leader</th>
+                <th>Currency</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="league : ${leagues}">
+                <td th:text="${league.name()}"></td>
+                <td th:text="${league.kingName()}"></td>
+                <td th:text="${league.playerCount()}"></td>
+                <td th:text="${league.totalWagered()}"></td>
+                <td th:text="${league.leader() != null ? league.leader().playerName() : '—'}"></td>
+                <td th:text="${league.currency()}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>
+
