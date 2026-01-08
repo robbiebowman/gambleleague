@@ -352,6 +352,129 @@
             color: var(--text-secondary);
         }
 
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+        }
+
+        .bell-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bell-btn:hover {
+            opacity: 0.8;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            min-width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .notification-badge.show {
+            display: flex;
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            width: 340px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+            font-weight: 600;
+        }
+
+        .notification-header button {
+            background: none;
+            border: none;
+            color: var(--accent-primary);
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .notification-header button:hover {
+            text-decoration: underline;
+        }
+
+        .notification-list {
+            max-height: 340px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item.unread {
+            background: rgba(56, 239, 125, 0.08);
+        }
+
+        .notification-item:hover {
+            background: var(--bg-card-hover, rgba(255, 255, 255, 0.05));
+        }
+
+        .notification-item-message {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-item-time {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .notification-empty {
+            padding: 2rem 1rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
         /* Main Content */
         .main-content {
             flex: 1;
@@ -1556,6 +1679,19 @@
                 <div class="header-logo">BetLog</div>
                 <div class="header-user">
                     <span class="user-name" id="header-user-name"></span>
+                    <div class="notification-bell">
+                        <button class="bell-btn" onclick="toggleNotificationDropdown(event)">
+                            <span class="bell-icon">🔔</span>
+                            <span class="notification-badge" id="notification-badge-league"></span>
+                        </button>
+                        <div class="notification-dropdown" id="notification-dropdown-league">
+                            <div class="notification-header">
+                                <span>Notifications</span>
+                                <button onclick="markAllNotificationsRead()">Mark all read</button>
+                            </div>
+                            <div class="notification-list" id="notification-list-league"></div>
+                        </div>
+                    </div>
                     <button class="btn btn-ghost" id="logout-btn">Logout</button>
                 </div>
             </header>
@@ -1588,6 +1724,19 @@
                 <div class="header-logo">BetLog</div>
                 <div class="header-user">
                     <span class="user-name" id="home-user-name"></span>
+                    <div class="notification-bell">
+                        <button class="bell-btn" onclick="toggleNotificationDropdown(event)">
+                            <span class="bell-icon">🔔</span>
+                            <span class="notification-badge" id="notification-badge-home"></span>
+                        </button>
+                        <div class="notification-dropdown" id="notification-dropdown-home">
+                            <div class="notification-header">
+                                <span>Notifications</span>
+                                <button onclick="markAllNotificationsRead()">Mark all read</button>
+                            </div>
+                            <div class="notification-list" id="notification-list-home"></div>
+                        </div>
+                    </div>
                     <button class="btn btn-ghost" id="home-logout-btn">Logout</button>
                 </div>
             </header>
@@ -1635,6 +1784,19 @@
                 <div class="header-logo">BetLog</div>
                 <div class="header-user">
                     <span class="user-name" id="betting-user-name"></span>
+                    <div class="notification-bell">
+                        <button class="bell-btn" onclick="toggleNotificationDropdown(event)">
+                            <span class="bell-icon">🔔</span>
+                            <span class="notification-badge" id="notification-badge-betting"></span>
+                        </button>
+                        <div class="notification-dropdown" id="notification-dropdown-betting">
+                            <div class="notification-header">
+                                <span>Notifications</span>
+                                <button onclick="markAllNotificationsRead()">Mark all read</button>
+                            </div>
+                            <div class="notification-list" id="notification-list-betting"></div>
+                        </div>
+                    </div>
                     <button class="btn btn-ghost" id="betting-logout-btn">Logout</button>
                 </div>
             </header>
@@ -1673,6 +1835,19 @@
                 <div class="header-logo">BetLog</div>
                 <div class="header-user">
                     <span class="user-name" id="feed-user-name"></span>
+                    <div class="notification-bell">
+                        <button class="bell-btn" onclick="toggleNotificationDropdown(event)">
+                            <span class="bell-icon">🔔</span>
+                            <span class="notification-badge" id="notification-badge-feed"></span>
+                        </button>
+                        <div class="notification-dropdown" id="notification-dropdown-feed">
+                            <div class="notification-header">
+                                <span>Notifications</span>
+                                <button onclick="markAllNotificationsRead()">Mark all read</button>
+                            </div>
+                            <div class="notification-list" id="notification-list-feed"></div>
+                        </div>
+                    </div>
                     <button class="btn btn-ghost" id="feed-logout-btn">Logout</button>
                 </div>
             </header>
@@ -1909,6 +2084,10 @@
                 page: 0,
                 hasMore: true,
                 loading: false
+            },
+            notifications: {
+                items: [],
+                unreadCount: 0
             }
         };
 
@@ -1941,6 +2120,7 @@
             initPlayerProfile();
             initEmojiPicker();
             initFeedInfiniteScroll();
+            initNotifications();
 
             // Set default settlement date
             const tomorrow = new Date();
@@ -2053,6 +2233,7 @@
         // Load user data
         async function loadUserData() {
             updateUserNames();
+            loadUnreadCount();
 
             try {
                 const res = await fetch(`/api/users/${state.user.id}/leagues`);
@@ -3313,6 +3494,145 @@
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+
+        // ==================== NOTIFICATIONS ====================
+
+        function initNotifications() {
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.notification-bell')) {
+                    closeAllNotificationDropdowns();
+                }
+            });
+        }
+
+        async function loadUnreadCount() {
+            if (!state.user) return;
+            try {
+                const response = await fetch(`/api/notifications/unread-count?userId=${state.user.id}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    state.notifications.unreadCount = data.count;
+                    updateNotificationBadges();
+                }
+            } catch (error) {
+                console.error('Failed to load unread count:', error);
+            }
+        }
+
+        async function loadNotifications() {
+            if (!state.user) return;
+            try {
+                const response = await fetch(`/api/notifications?userId=${state.user.id}&page=0&size=20`);
+                if (response.ok) {
+                    const data = await response.json();
+                    state.notifications.items = data.content || [];
+                    renderNotifications();
+                }
+            } catch (error) {
+                console.error('Failed to load notifications:', error);
+            }
+        }
+
+        function updateNotificationBadges() {
+            const count = state.notifications.unreadCount;
+            const badges = document.querySelectorAll('.notification-badge');
+            badges.forEach(badge => {
+                if (count > 0) {
+                    badge.textContent = count > 99 ? '99+' : count;
+                    badge.classList.add('show');
+                } else {
+                    badge.classList.remove('show');
+                }
+            });
+        }
+
+        function renderNotifications() {
+            const lists = document.querySelectorAll('.notification-list');
+            const html = state.notifications.items.length > 0
+                ? state.notifications.items.map(n => renderNotificationItem(n)).join('')
+                : '<div class="notification-empty">No notifications yet</div>';
+
+            lists.forEach(list => {
+                list.innerHTML = html;
+            });
+        }
+
+        function renderNotificationItem(notification) {
+            const unreadClass = notification.read ? '' : 'unread';
+            const timeAgo = formatRelativeTime(notification.createdAt);
+
+            return `
+                <div class="notification-item ${unreadClass}"
+                     onclick="handleNotificationClick(${notification.id}, ${notification.betId || 'null'})">
+                    <div class="notification-item-message">${escapeHtml(notification.message)}</div>
+                    <div class="notification-item-time">${timeAgo}</div>
+                </div>
+            `;
+        }
+
+        function toggleNotificationDropdown(event) {
+            event.stopPropagation();
+            const bell = event.currentTarget.closest('.notification-bell');
+            const dropdown = bell.querySelector('.notification-dropdown');
+            const isOpen = dropdown.classList.contains('show');
+
+            // Close all other dropdowns first
+            closeAllNotificationDropdowns();
+
+            if (!isOpen) {
+                dropdown.classList.add('show');
+                loadNotifications();
+                // Mark all as read when opening dropdown
+                if (state.notifications.unreadCount > 0) {
+                    markAllNotificationsRead();
+                }
+            }
+        }
+
+        function closeAllNotificationDropdowns() {
+            document.querySelectorAll('.notification-dropdown').forEach(d => {
+                d.classList.remove('show');
+            });
+        }
+
+        async function markAllNotificationsRead() {
+            if (!state.user) return;
+            try {
+                const response = await fetch(`/api/notifications/mark-all-read?userId=${state.user.id}`, {
+                    method: 'POST'
+                });
+                if (response.ok) {
+                    state.notifications.unreadCount = 0;
+                    state.notifications.items.forEach(n => n.read = true);
+                    updateNotificationBadges();
+                    renderNotifications();
+                }
+            } catch (error) {
+                console.error('Failed to mark notifications as read:', error);
+            }
+        }
+
+        function handleNotificationClick(notificationId, betId) {
+            closeAllNotificationDropdowns();
+
+            if (betId) {
+                // Navigate to feed and scroll to the bet
+                showScreen('feed');
+                // Reset feed and load fresh
+                state.feed.items = [];
+                state.feed.page = 0;
+                state.feed.hasMore = true;
+                loadFeed().then(() => {
+                    // Try to find and highlight the bet
+                    const feedItem = document.querySelector(`[data-bet-id="${betId}"]`);
+                    if (feedItem) {
+                        feedItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        feedItem.style.animation = 'pulse 0.5s ease-in-out 2';
+                    }
+                });
+            }
         }
     </script>
 </body>

@@ -23,17 +23,20 @@ public class FeedService {
     private final ReactionRepository reactionRepository;
     private final CommentReactionRepository commentReactionRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public FeedService(BetRepository betRepository,
                        CommentRepository commentRepository,
                        ReactionRepository reactionRepository,
                        CommentReactionRepository commentReactionRepository,
-                       UserRepository userRepository) {
+                       UserRepository userRepository,
+                       NotificationService notificationService) {
         this.betRepository = betRepository;
         this.commentRepository = commentRepository;
         this.reactionRepository = reactionRepository;
         this.commentReactionRepository = commentReactionRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     // DTO records for API responses
@@ -109,20 +112,16 @@ public class FeedService {
             userReactionsByBet.put(betId, userReactions);
         }
 
-        // 5. Build DTOs with redaction logic
+        // 5. Build DTOs (no redaction - all bets visible)
         List<FeedItemDto> feedItems = betIds.stream()
                 .map(betId -> {
                     Bet bet = betMap.get(betId);
                     if (bet == null) return null;
 
-                    boolean isOwnBet = bet.getUser().getId().equals(userId);
-                    boolean isPending = bet.getStatus() == BetStatus.PENDING;
-                    boolean isRedacted = !isOwnBet && isPending;
-
                     return new FeedItemDto(
                             bet.getId(),
-                            isRedacted ? null : bet.getEvent(),
-                            isRedacted ? null : bet.getMarket(),
+                            bet.getEvent(),
+                            bet.getMarket(),
                             bet.getOdds(),
                             bet.getStake(),
                             bet.getStatus().name(),
@@ -132,7 +131,7 @@ public class FeedService {
                             bet.getLeague().getId(),
                             bet.getLeague().getName(),
                             bet.getLeague().getCurrency(),
-                            isRedacted,
+                            false,
                             commentCounts.getOrDefault(betId, 0L).intValue(),
                             reactionsByBet.getOrDefault(betId, Collections.emptyList()),
                             userReactionsByBet.getOrDefault(betId, Collections.emptyList())
@@ -170,6 +169,23 @@ public class FeedService {
 
         Comment comment = new Comment(content.trim(), bet, user);
         comment = commentRepository.save(comment);
+
+        // Notify bet owner
+        notificationService.notifyBetOwner(
+                bet,
+                user,
+                "COMMENT_ON_BET",
+                "%s commented on your bet".formatted(user.getUsername())
+        );
+
+        // Notify other commenters on this bet
+        notificationService.notifyOtherCommenters(
+                bet,
+                user,
+                "COMMENT_ON_THREAD",
+                "%s also commented on a bet you commented on".formatted(user.getUsername()),
+                comment.getId()
+        );
 
         return new CommentDto(
                 comment.getId(),
@@ -283,6 +299,14 @@ public class FeedService {
             // Add the reaction
             Reaction reaction = new Reaction(emoji, bet, user);
             reactionRepository.save(reaction);
+
+            // Notify bet owner
+            notificationService.notifyBetOwner(
+                    bet,
+                    user,
+                    "REACTION_ON_BET",
+                    "%s reacted %s to your bet".formatted(user.getUsername(), emoji)
+            );
         }
 
         // Return updated reaction counts
@@ -334,6 +358,14 @@ public class FeedService {
             // Add the reaction
             CommentReaction reaction = new CommentReaction(emoji, comment, user);
             commentReactionRepository.save(reaction);
+
+            // Notify comment owner
+            notificationService.notifyCommentOwner(
+                    comment,
+                    user,
+                    "REACTION_ON_COMMENT",
+                    "%s reacted %s to your comment".formatted(user.getUsername(), emoji)
+            );
         }
 
         // Return updated reaction counts
