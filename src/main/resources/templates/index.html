@@ -975,6 +975,551 @@
                 text-align: left;
             }
         }
+
+        /* ==================== ACTIVITY FEED STYLES ==================== */
+
+        .feed-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding-bottom: 2rem;
+        }
+
+        .feed-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            overflow: hidden;
+            animation: fadeIn 0.3s ease-out;
+            position: relative;
+        }
+
+        .feed-item-content {
+            padding: 0.625rem 0.875rem;
+        }
+
+        .feed-item > .reactions-container {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            border: none;
+            padding: 0;
+            flex-direction: row-reverse;
+        }
+
+        .feed-item-event {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.125rem;
+        }
+
+        .feed-item-market {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-bottom: 0.375rem;
+        }
+
+        .feed-item-redacted {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-style: italic;
+            padding: 0.375rem 0.625rem;
+            background: var(--bg-input);
+            border-radius: 6px;
+            margin-bottom: 0.375rem;
+            font-size: 0.8rem;
+        }
+
+        .feed-item-bet-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .feed-item-bet-left {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            color: var(--text-secondary);
+        }
+
+        .feed-item-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+        }
+
+        .feed-item-username {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .feed-item-separator {
+            color: var(--text-muted);
+        }
+
+        .feed-item-time {
+            color: var(--text-muted);
+        }
+
+        .feed-item-league {
+            color: var(--text-muted);
+        }
+
+        .feed-item-bet-details strong {
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .feed-item-bet-details .bet-status {
+            padding: 0.125rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .feed-item-bet-details .bet-status.pending {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .feed-item-bet-details .bet-status.won {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+
+        .feed-item-bet-details .bet-status.lost {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .feed-item-bet-details .bet-status.void {
+            background: rgba(107, 114, 128, 0.15);
+            color: var(--text-muted);
+        }
+
+        /* Reactions */
+        .reactions-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            align-items: center;
+        }
+
+        .reaction-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.125rem;
+            padding: 0.125rem 0.375rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .reaction-pill:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-active);
+        }
+
+        .reaction-pill.active {
+            border-color: var(--accent-primary);
+            background: rgba(56, 239, 125, 0.1);
+        }
+
+        .reaction-pill .reaction-emoji {
+            font-size: 0.75rem;
+        }
+
+        .reaction-pill .reaction-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+        }
+
+        /* Reaction tooltips */
+        .reaction-pill {
+            position: relative;
+        }
+
+        .reaction-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.75rem;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.15s ease, visibility 0.15s ease;
+            pointer-events: none;
+            margin-bottom: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            max-width: 200px;
+            white-space: normal;
+            text-align: center;
+        }
+
+        .reaction-tooltip-name {
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            text-transform: capitalize;
+        }
+
+        .reaction-tooltip-users {
+            color: var(--text-primary);
+        }
+
+        .reaction-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: var(--border-subtle);
+        }
+
+        .reaction-pill:hover .reaction-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .add-reaction-btn {
+            width: 22px;
+            height: 22px;
+            padding: 0;
+            justify-content: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .add-reaction-btn:hover {
+            color: var(--accent-primary);
+        }
+
+        .comment-add-reaction {
+            width: 18px;
+            height: 18px;
+            padding: 0;
+            font-size: 0.7rem;
+        }
+
+        /* Emoji Picker */
+        .emoji-picker-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 999;
+            display: none;
+        }
+
+        .emoji-picker-overlay.show {
+            display: block;
+        }
+
+        .emoji-picker-container {
+            position: fixed;
+            z-index: 1000;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            max-width: 320px;
+        }
+
+        .emoji-picker-suggested {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .emoji-picker-suggested button {
+            font-size: 1.5rem;
+            padding: 0.5rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            line-height: 1;
+        }
+
+        .emoji-picker-suggested button:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-active);
+            transform: scale(1.1);
+        }
+
+        .emoji-picker-divider {
+            height: 1px;
+            background: var(--border-subtle);
+            margin: 0.75rem 0;
+        }
+
+        .emoji-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 0.25rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .emoji-picker-grid button {
+            font-size: 1.25rem;
+            padding: 0.375rem;
+            background: transparent;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .emoji-picker-grid button:hover {
+            background: var(--bg-card-hover);
+        }
+
+        /* Comments Section */
+        .comments-section {
+            border-top: 1px solid var(--border-subtle);
+            padding: 0.5rem 1rem;
+        }
+
+        .comments-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .comments-header-text {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .comments-show-more {
+            background: none;
+            border: none;
+            color: var(--accent-primary);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.75rem;
+            padding: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .comments-show-more:hover {
+            opacity: 0.8;
+        }
+
+        .comments-toggle {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.8rem;
+            padding: 0;
+            transition: color 0.2s ease;
+        }
+
+        .comments-toggle:hover {
+            color: var(--accent-primary);
+        }
+
+        .comments-content {
+            margin-top: 0.5rem;
+        }
+
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+        }
+
+        .comment-item {
+            position: relative;
+            padding: 0.375rem 0.5rem;
+            background: var(--bg-input);
+            border-radius: 6px;
+        }
+
+        .comment-content {
+            min-width: 0;
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            margin-bottom: 0.125rem;
+            padding-right: 5rem;
+        }
+
+        .comment-username {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        .comment-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .comment-body {
+            display: block;
+        }
+
+        .comment-text {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .comment-delete-btn {
+            position: absolute;
+            bottom: 0.375rem;
+            right: 0.375rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0;
+            font-size: 0.7rem;
+            opacity: 0.5;
+            transition: opacity 0.2s ease, color 0.2s ease;
+        }
+
+        .comment-delete-btn:hover {
+            opacity: 1;
+            color: var(--danger);
+        }
+
+        .comment-reactions {
+            position: absolute;
+            top: 0.375rem;
+            right: 0.375rem;
+            display: flex;
+            flex-wrap: wrap;
+            flex-direction: row-reverse;
+            gap: 0.2rem;
+            align-items: center;
+        }
+
+        .comment-reaction-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.125rem;
+            padding: 0.125rem 0.375rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        .comment-reaction-pill:hover .reaction-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .comment-reaction-pill:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-active);
+        }
+
+        .comment-reaction-pill.active {
+            border-color: var(--accent-primary);
+            background: rgba(56, 239, 125, 0.1);
+        }
+
+        .comment-reaction-pill .reaction-emoji {
+            font-size: 0.75rem;
+        }
+
+        .comment-add-reaction {
+            padding: 0.125rem 0.375rem;
+            font-size: 0.65rem;
+        }
+
+        .comment-input-container {
+            display: flex;
+            gap: 0.375rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--border-subtle);
+            margin-top: 0.5rem;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 0.375rem 0.625rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 0.75rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .comment-input:focus {
+            border-color: var(--border-active);
+        }
+
+        .comment-input-container .comment-submit {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.7rem;
+            min-width: auto;
+            width: auto !important;
+            max-width: fit-content;
+            flex: 0 0 auto;
+        }
+
+        .no-comments {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 0.5rem;
+        }
+
+        /* Feed loading */
+        .feed-loader {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .feed-end {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
     </style>
 </head>
 <body>
@@ -1048,6 +1593,7 @@
             </header>
             <main class="main-content">
                 <div class="nav-tabs">
+                    <span class="nav-tab" id="nav-feed">Activity</span>
                     <span class="nav-tab active" id="nav-standings">Standings</span>
                     <span class="nav-tab" id="nav-betting">My Bets</span>
                     <span class="nav-tab" id="nav-leagues">Leagues</span>
@@ -1094,6 +1640,7 @@
             </header>
             <main class="main-content">
                 <div class="nav-tabs">
+                    <span class="nav-tab" id="bet-nav-feed">Activity</span>
                     <span class="nav-tab" id="bet-nav-standings">Standings</span>
                     <span class="nav-tab active" id="bet-nav-betting">My Bets</span>
                     <span class="nav-tab" id="bet-nav-leagues">Leagues</span>
@@ -1118,6 +1665,51 @@
                     </div>
                 </div>
             </main>
+        </div>
+
+        <!-- Activity Feed Screen -->
+        <div id="feed-screen" class="screen">
+            <header class="app-header">
+                <div class="header-logo">BetLog</div>
+                <div class="header-user">
+                    <span class="user-name" id="feed-user-name"></span>
+                    <button class="btn btn-ghost" id="feed-logout-btn">Logout</button>
+                </div>
+            </header>
+            <main class="main-content">
+                <div class="nav-tabs">
+                    <span class="nav-tab active" id="feed-nav-feed">Activity</span>
+                    <span class="nav-tab" id="feed-nav-standings">Standings</span>
+                    <span class="nav-tab" id="feed-nav-betting">My Bets</span>
+                    <span class="nav-tab" id="feed-nav-leagues">Leagues</span>
+                </div>
+
+                <div id="feed-container" class="feed-container">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+
+                <div id="feed-loader" class="feed-loader" style="display: none;">
+                    <div class="spinner"></div>
+                </div>
+
+                <div id="feed-end" class="feed-end" style="display: none;">
+                    No more bets to show
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Emoji Picker -->
+    <div class="emoji-picker-overlay" id="emoji-picker-overlay"></div>
+    <div class="emoji-picker-container" id="emoji-picker" style="display: none;">
+        <div class="emoji-picker-suggested" id="emoji-suggested">
+            <!-- Suggested emojis populated by JS -->
+        </div>
+        <div class="emoji-picker-divider"></div>
+        <div class="emoji-picker-grid" id="emoji-grid">
+            <!-- Full emoji grid populated by JS -->
         </div>
     </div>
 
@@ -1311,7 +1903,13 @@
             currentLeague: null,
             leagues: [],
             bets: [],
-            betFilter: 'pending'
+            betFilter: 'pending',
+            feed: {
+                items: [],
+                page: 0,
+                hasMore: true,
+                loading: false
+            }
         };
 
         // DOM elements
@@ -1319,7 +1917,8 @@
             splash: document.getElementById('splash-screen'),
             league: document.getElementById('league-screen'),
             home: document.getElementById('home-screen'),
-            betting: document.getElementById('betting-screen')
+            betting: document.getElementById('betting-screen'),
+            feed: document.getElementById('feed-screen')
         };
 
         const modals = {
@@ -1340,7 +1939,9 @@
             initLogout();
             initShareCodeCopy();
             initPlayerProfile();
-            
+            initEmojiPicker();
+            initFeedInfiniteScroll();
+
             // Set default settlement date
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
@@ -1482,7 +2083,7 @@
 
         function updateUserNames() {
             const name = state.user?.username || 'User';
-            document.querySelectorAll('#header-user-name, #home-user-name, #betting-user-name')
+            document.querySelectorAll('#header-user-name, #home-user-name, #betting-user-name, #feed-user-name')
                 .forEach(el => el.textContent = name);
         }
 
@@ -1943,6 +2544,11 @@
         // Navigation
         function initNavigation() {
             // Home screen nav
+            document.getElementById('nav-feed').addEventListener('click', () => {
+                showScreen('feed');
+                loadFeed(true);
+            });
+
             document.getElementById('nav-standings').addEventListener('click', () => {
                 showScreen('home');
                 loadStandings();
@@ -1959,6 +2565,11 @@
             });
 
             // Betting screen nav
+            document.getElementById('bet-nav-feed').addEventListener('click', () => {
+                showScreen('feed');
+                loadFeed(true);
+            });
+
             document.getElementById('bet-nav-standings').addEventListener('click', () => {
                 showScreen('home');
                 loadStandings();
@@ -1969,6 +2580,26 @@
             });
 
             document.getElementById('bet-nav-leagues').addEventListener('click', () => {
+                showScreen('league');
+                renderUserLeagues();
+            });
+
+            // Feed screen nav
+            document.getElementById('feed-nav-feed').addEventListener('click', () => {
+                // Already on feed screen
+            });
+
+            document.getElementById('feed-nav-standings').addEventListener('click', () => {
+                showScreen('home');
+                loadStandings();
+            });
+
+            document.getElementById('feed-nav-betting').addEventListener('click', () => {
+                showScreen('betting');
+                loadBets();
+            });
+
+            document.getElementById('feed-nav-leagues').addEventListener('click', () => {
                 showScreen('league');
                 renderUserLeagues();
             });
@@ -2120,13 +2751,14 @@
 
         // Logout
         function initLogout() {
-            document.querySelectorAll('#logout-btn, #home-logout-btn, #betting-logout-btn').forEach(btn => {
+            document.querySelectorAll('#logout-btn, #home-logout-btn, #betting-logout-btn, #feed-logout-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     localStorage.removeItem('betlog_user');
                     state.user = null;
                     state.leagues = [];
                     state.currentLeague = null;
                     state.bets = [];
+                    state.feed = { items: [], page: 0, hasMore: true, loading: false };
                     showScreen('splash');
                     document.getElementById('auth-form').reset();
                 });
@@ -2141,6 +2773,546 @@
 
         function formatNumber(num) {
             return parseFloat(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // ==================== ACTIVITY FEED ====================
+
+        const SUGGESTED_EMOJIS = ['🔥', '🏆', '💰', '👍', '👎', '👀', '😂', '🎯', '💪', '🙏'];
+        const MORE_EMOJIS = ['❤️', '😮', '😢', '😡', '🤔', '👏', '🎉', '💯', '🍀', '⚽', '🏀', '🏈', '⚾', '🎾', '🏒', '🥊', '🎲', '💵', '💸', '📈', '📉', '🚀', '💎', '🔒', '❌', '✅'];
+
+        const EMOJI_NAMES = {
+            '🔥': 'fire', '🏆': 'trophy', '💰': 'money bag', '👍': 'thumbs up', '👎': 'thumbs down',
+            '👀': 'eyes', '😂': 'laughing', '🎯': 'bullseye', '💪': 'strong', '🙏': 'pray',
+            '❤️': 'heart', '😮': 'surprised', '😢': 'sad', '😡': 'angry', '🤔': 'thinking',
+            '👏': 'clap', '🎉': 'party', '💯': 'hundred', '🍀': 'lucky', '⚽': 'soccer',
+            '🏀': 'basketball', '🏈': 'football', '⚾': 'baseball', '🎾': 'tennis', '🏒': 'hockey',
+            '🥊': 'boxing', '🎲': 'dice', '💵': 'cash', '💸': 'money fly', '📈': 'chart up',
+            '📉': 'chart down', '🚀': 'rocket', '💎': 'diamond', '🔒': 'locked', '❌': 'wrong', '✅': 'correct'
+        };
+
+        function getEmojiName(emoji) {
+            return EMOJI_NAMES[emoji] || 'reaction';
+        }
+
+        let currentEmojiPickerBetId = null;
+        let currentEmojiPickerCommentId = null;
+
+        async function loadFeed(reset = false) {
+            if (state.feed.loading || (!reset && !state.feed.hasMore)) return;
+
+            if (reset) {
+                state.feed.page = 0;
+                state.feed.items = [];
+                state.feed.hasMore = true;
+                document.getElementById('feed-end').style.display = 'none';
+            }
+
+            state.feed.loading = true;
+
+            const loader = document.getElementById('feed-loader');
+            const container = document.getElementById('feed-container');
+
+            if (reset) {
+                container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+            } else {
+                loader.style.display = 'block';
+            }
+
+            try {
+                const res = await fetch(`/api/feed?userId=${state.user.id}&page=${state.feed.page}&size=20`);
+                if (!res.ok) throw new Error('Failed to load feed');
+
+                const page = await res.json();
+                state.feed.items.push(...page.content);
+                state.feed.hasMore = !page.last;
+                state.feed.page++;
+
+                renderFeed();
+
+                if (!state.feed.hasMore) {
+                    document.getElementById('feed-end').style.display = 'block';
+                }
+            } catch (err) {
+                console.error('Feed error:', err);
+                if (reset) {
+                    container.innerHTML = `<div class="empty-state">
+                        <div class="empty-state-icon">⚠️</div>
+                        <div class="empty-state-title">Failed to load feed</div>
+                        <div class="empty-state-desc">${err.message}</div>
+                    </div>`;
+                }
+            } finally {
+                state.feed.loading = false;
+                loader.style.display = 'none';
+            }
+        }
+
+        function renderFeed() {
+            const container = document.getElementById('feed-container');
+
+            if (state.feed.items.length === 0) {
+                container.innerHTML = `<div class="empty-state">
+                    <div class="empty-state-icon">📰</div>
+                    <div class="empty-state-title">No activity yet</div>
+                    <div class="empty-state-desc">Bets from your leagues will appear here</div>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = state.feed.items.map(item => renderFeedItem(item)).join('');
+            attachFeedEventListeners();
+        }
+
+        function renderFeedItem(item) {
+            const statusClass = item.status.toLowerCase();
+            const currency = getCurrencySymbol(item.leagueCurrency || 'USD');
+
+            const reactionsHtml = item.reactions.map(r => {
+                const users = (r.userNames || []).join(', ');
+                const emojiName = getEmojiName(r.emoji);
+                return `
+                    <button class="reaction-pill ${item.currentUserReactions.includes(r.emoji) ? 'active' : ''}"
+                            data-emoji="${escapeHtml(r.emoji)}" data-bet-id="${item.betId}">
+                        <span class="reaction-emoji">${r.emoji}</span>
+                        <span class="reaction-count">${r.count}</span>
+                        ${users ? `<span class="reaction-tooltip">
+                            <div class="reaction-tooltip-name">${escapeHtml(emojiName)}</div>
+                            <div class="reaction-tooltip-users">${escapeHtml(users)}</div>
+                        </span>` : ''}
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div class="feed-item" data-bet-id="${item.betId}">
+                    <div class="feed-item-content">
+                        ${item.isRedacted ? `
+                            <div class="feed-item-redacted">
+                                <span>🔒</span>
+                                <span>Pending bet (details hidden)</span>
+                            </div>
+                        ` : `
+                            <div class="feed-item-event">${escapeHtml(item.event)}</div>
+                            ${item.market ? `<div class="feed-item-market">${escapeHtml(item.market)}</div>` : ''}
+                        `}
+                        <div class="feed-item-bet-details">
+                            <div class="feed-item-bet-left">
+                                <span>Odds: <strong>${parseFloat(item.odds).toFixed(2)}</strong></span>
+                                <span>Stake: <strong>${currency}${formatNumber(item.stake)}</strong></span>
+                                <span class="bet-status ${statusClass}">${item.status}</span>
+                            </div>
+                            <div class="feed-item-meta">
+                                <span class="feed-item-username">${escapeHtml(item.userName)}</span>
+                                <span class="feed-item-separator">·</span>
+                                <span class="feed-item-time">${formatRelativeTime(item.createdAt)}</span>
+                                <span class="feed-item-separator">·</span>
+                                <span class="feed-item-league">${escapeHtml(item.leagueName)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="reactions-container" data-bet-id="${item.betId}">
+                        ${reactionsHtml}
+                        <button class="reaction-pill add-reaction-btn" data-bet-id="${item.betId}" title="Add reaction">+</button>
+                    </div>
+
+                    <div class="comments-section" data-bet-id="${item.betId}" data-comment-count="${item.commentCount}">
+                        <div class="comment-list"></div>
+                        <div class="comment-input-container">
+                            <input type="text" class="comment-input" placeholder="Write a comment..." maxlength="1000">
+                            <button class="btn btn-primary comment-submit">Post</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function attachFeedEventListeners() {
+            // Existing reaction pills
+            document.querySelectorAll('.reaction-pill:not(.add-reaction-btn)').forEach(pill => {
+                pill.addEventListener('click', () => {
+                    toggleReaction(pill.dataset.betId, pill.dataset.emoji);
+                });
+            });
+
+            // Add reaction buttons
+            document.querySelectorAll('.add-reaction-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showEmojiPicker(btn, btn.dataset.betId);
+                });
+            });
+
+            // Auto-load comments for all feed items
+            document.querySelectorAll('.comments-section').forEach(section => {
+                const betId = section.dataset.betId;
+                const commentCount = parseInt(section.dataset.commentCount) || 0;
+                if (commentCount > 0) {
+                    loadComments(betId);
+                }
+            });
+
+            // Comment submit buttons
+            document.querySelectorAll('.comment-submit').forEach(btn => {
+                const section = btn.closest('.comments-section');
+                const input = section.querySelector('.comment-input');
+                const betId = section.dataset.betId;
+
+                btn.addEventListener('click', () => {
+                    if (input.value.trim()) {
+                        postComment(betId, input.value.trim());
+                        input.value = '';
+                    }
+                });
+
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && input.value.trim()) {
+                        postComment(betId, input.value.trim());
+                        input.value = '';
+                    }
+                });
+            });
+        }
+
+        async function toggleReaction(betId, emoji) {
+            try {
+                const res = await fetch(`/api/bets/${betId}/reactions/toggle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: state.user.id, emoji })
+                });
+                if (!res.ok) throw new Error('Failed to toggle reaction');
+
+                const reactions = await res.json();
+
+                // Update local state
+                const item = state.feed.items.find(i => i.betId == betId);
+                if (item) {
+                    item.reactions = reactions;
+                    // Toggle in currentUserReactions
+                    const idx = item.currentUserReactions.indexOf(emoji);
+                    if (idx >= 0) {
+                        item.currentUserReactions.splice(idx, 1);
+                    } else {
+                        item.currentUserReactions.push(emoji);
+                    }
+                }
+
+                updateFeedItemReactions(betId);
+            } catch (err) {
+                console.error('Reaction error:', err);
+            }
+        }
+
+        function updateFeedItemReactions(betId) {
+            const item = state.feed.items.find(i => i.betId == betId);
+            if (!item) return;
+
+            const container = document.querySelector(`.reactions-container[data-bet-id="${betId}"]`);
+            if (!container) return;
+
+            const reactionsHtml = item.reactions.map(r => {
+                const users = (r.userNames || []).join(', ');
+                const emojiName = getEmojiName(r.emoji);
+                return `
+                    <button class="reaction-pill ${item.currentUserReactions.includes(r.emoji) ? 'active' : ''}"
+                            data-emoji="${escapeHtml(r.emoji)}" data-bet-id="${betId}">
+                        <span class="reaction-emoji">${r.emoji}</span>
+                        <span class="reaction-count">${r.count}</span>
+                        ${users ? `<span class="reaction-tooltip">
+                            <div class="reaction-tooltip-name">${escapeHtml(emojiName)}</div>
+                            <div class="reaction-tooltip-users">${escapeHtml(users)}</div>
+                        </span>` : ''}
+                    </button>
+                `;
+            }).join('');
+
+            container.innerHTML = reactionsHtml + `
+                <button class="reaction-pill add-reaction-btn" data-bet-id="${betId}" title="Add reaction">+</button>
+            `;
+
+            // Re-attach listeners for this container
+            container.querySelectorAll('.reaction-pill:not(.add-reaction-btn)').forEach(pill => {
+                pill.addEventListener('click', () => {
+                    toggleReaction(pill.dataset.betId, pill.dataset.emoji);
+                });
+            });
+
+            container.querySelector('.add-reaction-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                showEmojiPicker(e.target, betId);
+            });
+        }
+
+        // ==================== EMOJI PICKER ====================
+
+        function initEmojiPicker() {
+            const picker = document.getElementById('emoji-picker');
+            const overlay = document.getElementById('emoji-picker-overlay');
+            const suggested = document.getElementById('emoji-suggested');
+            const grid = document.getElementById('emoji-grid');
+
+            // Populate suggested emojis
+            suggested.innerHTML = SUGGESTED_EMOJIS.map(emoji =>
+                `<button data-emoji="${emoji}">${emoji}</button>`
+            ).join('');
+
+            // Populate full grid
+            grid.innerHTML = MORE_EMOJIS.map(emoji =>
+                `<button data-emoji="${emoji}">${emoji}</button>`
+            ).join('');
+
+            // Handle emoji selection
+            picker.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-emoji]');
+                if (btn && currentEmojiPickerBetId) {
+                    if (currentEmojiPickerCommentId) {
+                        // Reaction on a comment
+                        toggleCommentReaction(currentEmojiPickerBetId, currentEmojiPickerCommentId, btn.dataset.emoji);
+                    } else {
+                        // Reaction on a bet
+                        toggleReaction(currentEmojiPickerBetId, btn.dataset.emoji);
+                    }
+                    hideEmojiPicker();
+                }
+            });
+
+            // Close on overlay click
+            overlay.addEventListener('click', hideEmojiPicker);
+
+            // Close on escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') hideEmojiPicker();
+            });
+        }
+
+        function showEmojiPicker(targetBtn, betId, commentId = null) {
+            const picker = document.getElementById('emoji-picker');
+            const overlay = document.getElementById('emoji-picker-overlay');
+
+            currentEmojiPickerBetId = betId;
+            currentEmojiPickerCommentId = commentId;
+
+            const rect = targetBtn.getBoundingClientRect();
+            picker.style.left = `${Math.min(rect.left, window.innerWidth - 340)}px`;
+            picker.style.top = `${rect.bottom + 8}px`;
+            picker.style.display = 'block';
+            overlay.classList.add('show');
+        }
+
+        function hideEmojiPicker() {
+            const picker = document.getElementById('emoji-picker');
+            const overlay = document.getElementById('emoji-picker-overlay');
+
+            picker.style.display = 'none';
+            overlay.classList.remove('show');
+            currentEmojiPickerBetId = null;
+            currentEmojiPickerCommentId = null;
+        }
+
+        // ==================== COMMENTS ====================
+
+        // Store all comments for each bet (for expand/collapse)
+        const allCommentsCache = {};
+
+        async function loadComments(betId) {
+            const container = document.querySelector(`.comments-section[data-bet-id="${betId}"] .comment-list`);
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                const res = await fetch(`/api/bets/${betId}/comments?requestingUserId=${state.user.id}`);
+                if (!res.ok) throw new Error('Failed to load comments');
+
+                const comments = await res.json();
+                allCommentsCache[betId] = comments;
+                renderComments(betId, comments, false);
+            } catch (err) {
+                container.innerHTML = `<div class="error-message show">${err.message}</div>`;
+            }
+        }
+
+        function renderComments(betId, comments, showAll = false) {
+            const container = document.querySelector(`.comments-section[data-bet-id="${betId}"] .comment-list`);
+
+            if (comments.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const maxVisible = 5;
+            const hasMore = comments.length > maxVisible && !showAll;
+            const visibleComments = hasMore ? comments.slice(-maxVisible) : comments;
+            const hiddenCount = comments.length - maxVisible;
+
+            let html = '';
+
+            // Show "View X more comments" button if there are hidden comments
+            if (hasMore) {
+                html += `<button class="comments-show-more" data-bet-id="${betId}">View ${hiddenCount} more comment${hiddenCount !== 1 ? 's' : ''}</button>`;
+            }
+
+            html += visibleComments.map(c => {
+                const reactionsHtml = (c.reactions || []).map(r => {
+                    const users = (r.userNames || []).join(', ');
+                    const emojiName = getEmojiName(r.emoji);
+                    return `
+                        <button class="comment-reaction-pill ${(c.currentUserReactions || []).includes(r.emoji) ? 'active' : ''}"
+                                data-emoji="${escapeHtml(r.emoji)}" data-comment-id="${c.id}" data-bet-id="${betId}">
+                            <span class="reaction-emoji">${r.emoji}</span>
+                            <span class="reaction-count">${r.count}</span>
+                            ${users ? `<span class="reaction-tooltip">
+                                <div class="reaction-tooltip-name">${escapeHtml(emojiName)}</div>
+                                <div class="reaction-tooltip-users">${escapeHtml(users)}</div>
+                            </span>` : ''}
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="comment-item" data-comment-id="${c.id}">
+                        <div class="comment-content">
+                            <div class="comment-header">
+                                <span class="comment-username">${escapeHtml(c.userName)}</span>
+                                <span class="comment-time">${formatRelativeTime(c.createdAt)}</span>
+                            </div>
+                            <div class="comment-text">${escapeHtml(c.content)}</div>
+                        </div>
+                        <div class="comment-reactions">
+                            ${reactionsHtml}
+                            <button class="comment-reaction-pill comment-add-reaction" data-comment-id="${c.id}" data-bet-id="${betId}" title="Add reaction">+</button>
+                        </div>
+                        ${c.canDelete ? `<button class="comment-delete-btn" data-comment-id="${c.id}" data-bet-id="${betId}">🗑</button>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+
+            // Attach delete handlers
+            container.querySelectorAll('.comment-delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => deleteComment(btn.dataset.betId, btn.dataset.commentId));
+            });
+
+            // Attach reaction handlers for existing reactions
+            container.querySelectorAll('.comment-reaction-pill:not(.comment-add-reaction)').forEach(pill => {
+                pill.addEventListener('click', () => {
+                    toggleCommentReaction(pill.dataset.betId, pill.dataset.commentId, pill.dataset.emoji);
+                });
+            });
+
+            // Attach add reaction button handlers
+            container.querySelectorAll('.comment-add-reaction').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showEmojiPicker(btn, btn.dataset.betId, btn.dataset.commentId);
+                });
+            });
+
+            // Attach show more handler
+            const showMoreBtn = container.querySelector('.comments-show-more');
+            if (showMoreBtn) {
+                showMoreBtn.addEventListener('click', () => {
+                    renderComments(betId, allCommentsCache[betId], true);
+                });
+            }
+        }
+
+        async function postComment(betId, content) {
+            try {
+                const res = await fetch(`/api/bets/${betId}/comments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: state.user.id, content })
+                });
+                if (!res.ok) throw new Error('Failed to post comment');
+
+                await loadComments(betId);
+                updateCommentCount(betId, 1);
+            } catch (err) {
+                console.error('Comment error:', err);
+            }
+        }
+
+        async function deleteComment(betId, commentId) {
+            try {
+                const res = await fetch(`/api/bets/${betId}/comments/${commentId}?userId=${state.user.id}`, {
+                    method: 'DELETE'
+                });
+                if (!res.ok) throw new Error('Failed to delete comment');
+
+                await loadComments(betId);
+                updateCommentCount(betId, -1);
+            } catch (err) {
+                console.error('Delete comment error:', err);
+            }
+        }
+
+        async function toggleCommentReaction(betId, commentId, emoji) {
+            try {
+                const res = await fetch(`/api/bets/${betId}/comments/${commentId}/reactions/toggle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: state.user.id, emoji })
+                });
+                if (!res.ok) throw new Error('Failed to toggle comment reaction');
+
+                // Reload comments to get updated reactions
+                await loadComments(betId);
+            } catch (err) {
+                console.error('Comment reaction error:', err);
+            }
+        }
+
+        function updateCommentCount(betId, delta) {
+            const item = state.feed.items.find(i => i.betId == betId);
+            if (item) {
+                item.commentCount = Math.max(0, item.commentCount + delta);
+            }
+            // Update the data attribute on the comments section
+            const section = document.querySelector(`.comments-section[data-bet-id="${betId}"]`);
+            if (section && item) {
+                section.dataset.commentCount = item.commentCount;
+            }
+        }
+
+        // ==================== INFINITE SCROLL ====================
+
+        function initFeedInfiniteScroll() {
+            const loader = document.getElementById('feed-loader');
+            if (!loader) return;
+
+            const observer = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting && state.feed.hasMore && !state.feed.loading && state.user) {
+                    loadFeed();
+                }
+            }, { threshold: 0.1 });
+
+            observer.observe(loader);
+        }
+
+        // ==================== UTILITIES ====================
+
+        function formatRelativeTime(isoString) {
+            if (!isoString) return '';
+            const date = new Date(isoString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+
+            if (diffMins < 1) return 'just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            return date.toLocaleDateString();
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
         }
     </script>
 </body>

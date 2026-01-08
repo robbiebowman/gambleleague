@@ -30,6 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@org.springframework.test.context.ActiveProfiles("test")
 class FullFlowIntegrationTest {
 
     @Autowired
@@ -320,7 +321,7 @@ class FullFlowIntegrationTest {
                 "market": "Chiefs ML",
                 "odds": 2.0,
                 "stake": 100,
-                "settlementDate": "2025-12-15",
+                "settlementDate": "2027-12-15",
                 "notes": "Feeling good about this one"
             }
             """, user1Id);
@@ -350,7 +351,7 @@ class FullFlowIntegrationTest {
                 "market": "Bills -3.5",
                 "odds": 1.5,
                 "stake": 200,
-                "settlementDate": "2025-12-15"
+                "settlementDate": "2027-12-15"
             }
             """, user2Id);
 
@@ -377,7 +378,7 @@ class FullFlowIntegrationTest {
                 "market": "Over 45.5",
                 "odds": 3.0,
                 "stake": 150,
-                "settlementDate": "2025-12-15"
+                "settlementDate": "2027-12-15"
             }
             """, user3Id);
 
@@ -626,7 +627,7 @@ class FullFlowIntegrationTest {
                 "market": "Test Market",
                 "odds": 2.0,
                 "stake": 900,
-                "settlementDate": "2025-12-20"
+                "settlementDate": "2027-12-20"
             }
             """, user2Id);
 
