@@ -59,10 +59,12 @@ public class Bet {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "league_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private League league;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private User user;
 
     public Bet() {

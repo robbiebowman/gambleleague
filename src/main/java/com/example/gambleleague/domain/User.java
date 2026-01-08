@@ -16,11 +16,12 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 120)
-    private String email;
+    @Column(nullable = false, unique = true, length = 50)
+    private String username;
 
-    @Column(nullable = false, length = 120)
-    private String displayName;
+    @Column(length = 255)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String password;
 
     @Column(name = "coins")
     private Integer coins = 0;
@@ -35,37 +36,43 @@ public class User {
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "league_id")
     )
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private List<League> leagues = new ArrayList<>();
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private List<Bet> bets = new ArrayList<>();
 
     public User() {
     }
 
-    public User(String email, String displayName) {
-        this.email = email;
-        this.displayName = displayName;
+    public User(String username) {
+        this.username = username;
+    }
+
+    public User(String username, String password) {
+        this.username = username;
+        this.password = password;
     }
 
     public Long getId() {
         return id;
     }
 
-    public String getEmail() {
-        return email;
+    public String getUsername() {
+        return username;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
-    public String getDisplayName() {
-        return displayName;
+    public String getPassword() {
+        return password;
     }
 
-    public void setDisplayName(String displayName) {
-        this.displayName = displayName;
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public Integer getCoins() {
@@ -92,5 +99,18 @@ public class User {
     public Instant getCreatedAt() {
         return createdAt;
     }
-}
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        User user = (User) o;
+        return id != null && id.equals(user.id);
+    }
+
+    @Override
+    public int hashCode() {
+        // Use a constant because id can be null before persistence
+        return getClass().hashCode();
+    }
+}

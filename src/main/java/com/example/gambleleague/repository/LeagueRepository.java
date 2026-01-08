@@ -14,5 +14,8 @@ public interface LeagueRepository extends JpaRepository<League, Long> {
 
     @EntityGraph(attributePaths = {"users", "creator"})
     Optional<League> findById(Long id);
+
+    @EntityGraph(attributePaths = {"users", "creator"})
+    Optional<League> findByShareCode(String shareCode);
 }
 

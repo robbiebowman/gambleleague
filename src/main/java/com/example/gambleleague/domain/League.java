@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "leagues")
@@ -25,6 +26,9 @@ public class League {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, unique = true, length = 8)
+    private String shareCode;
 
     @Column(nullable = false)
     private String name;
@@ -50,16 +54,20 @@ public class League {
     private Instant updatedAt;
 
     @ManyToMany(mappedBy = "leagues", fetch = FetchType.LAZY)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private List<User> users = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "creator_user_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private User creator;
 
     public League() {
+        this.shareCode = generateShareCode();
     }
 
     public League(String name, String description, String currency, BigDecimal startingBankroll, String rules, User creator) {
+        this.shareCode = generateShareCode();
         this.name = name;
         this.description = description;
         if (currency != null) {
@@ -70,6 +78,15 @@ public class League {
         }
         this.rules = rules;
         this.creator = creator;
+    }
+
+    private static String generateShareCode() {
+        // Generate an 8-character alphanumeric code
+        return UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+    }
+
+    public String getShareCode() {
+        return shareCode;
     }
 
     public Long getId() {

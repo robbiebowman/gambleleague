@@ -64,7 +64,13 @@ public class LeagueService {
                 rules,
                 creator
         );
-        return leagueRepository.save(league);
+        League saved = leagueRepository.save(league);
+        
+        // Auto-add creator as a member of the league
+        saved.getUsers().add(creator);
+        creator.getLeagues().add(saved);
+        
+        return saved;
     }
 
     public void addUserToLeague(Long leagueId, Long userId) {
@@ -82,6 +88,42 @@ public class LeagueService {
         user.getLeagues().add(league);
     }
 
+    public League joinLeagueByShareCode(String shareCode, Long userId) {
+        League league = leagueRepository.findByShareCode(shareCode.toUpperCase())
+                .orElseThrow(() -> new EntityNotFoundException("League with share code '%s' not found".formatted(shareCode)));
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User %d not found".formatted(userId)));
+
+        boolean alreadyMember = league.getUsers().stream()
+                .anyMatch(u -> u.getId().equals(user.getId()));
+        if (alreadyMember) {
+            throw new IllegalStateException("You are already a member of this league");
+        }
+
+        league.getUsers().add(user);
+        user.getLeagues().add(league);
+        
+        return league;
+    }
+
+    public void leaveLeague(Long leagueId, Long userId) {
+        League league = leagueRepository.findById(leagueId)
+                .orElseThrow(() -> new EntityNotFoundException("League %d not found".formatted(leagueId)));
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User %d not found".formatted(userId)));
+
+        // Can't leave if you're the creator
+        if (league.getCreator().getId().equals(userId)) {
+            throw new IllegalStateException("League creator cannot leave the league");
+        }
+
+        // Remove from both sides of the relationship
+        league.getUsers().removeIf(u -> u.getId().equals(userId));
+        user.getLeagues().removeIf(l -> l.getId().equals(leagueId));
+    }
+
     public Bet addBet(Long leagueId, Long userId, String event, String market,
                      BigDecimal odds, BigDecimal stake, LocalDate settlementDate, String notes) {
         League league = leagueRepository.findById(leagueId)
@@ -92,6 +134,55 @@ public class LeagueService {
 
         if (!league.getUsers().contains(user)) {
             throw new IllegalStateException("User %d is not a member of league %d".formatted(userId, leagueId));
+        }
+
+        // ═══════════════════════════════════════════════════════════════════
+        // INPUT VALIDATION
+        // ═══════════════════════════════════════════════════════════════════
+        
+        // Validate stake is positive
+        if (stake == null || stake.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Stake must be greater than zero");
+        }
+        
+        // Validate odds are >= 1.0 (decimal odds)
+        if (odds == null || odds.compareTo(BigDecimal.ONE) < 0) {
+            throw new IllegalArgumentException("Odds must be at least 1.0");
+        }
+        
+        // Validate event is not empty
+        if (event == null || event.trim().isEmpty()) {
+            throw new IllegalArgumentException("Event name is required");
+        }
+        
+        // Validate settlement date is at least tomorrow (if provided)
+        if (settlementDate != null && !settlementDate.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Settlement date must be at least tomorrow");
+        }
+
+        // ═══════════════════════════════════════════════════════════════════
+        // BANKROLL PROTECTION
+        // ═══════════════════════════════════════════════════════════════════
+        
+        // Calculate current open exposure (pending bets) for this user in this league
+        BigDecimal currentOpenExposure = betRepository.findByLeagueIdAndUserIdOrderByCreatedAtDesc(leagueId, userId)
+                .stream()
+                .filter(b -> b.getStatus() == BetStatus.PENDING)
+                .map(Bet::getStake)
+                .map(this::safe)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        // Calculate available bankroll
+        BigDecimal startingBankroll = safe(league.getStartingBankroll());
+        BigDecimal settledProfit = calculateUserSettledProfit(leagueId, userId);
+        BigDecimal availableBankroll = startingBankroll.add(settledProfit).subtract(currentOpenExposure);
+        
+        // Check if new bet would exceed available bankroll
+        if (stake.compareTo(availableBankroll) > 0) {
+            throw new IllegalStateException(
+                    "Insufficient bankroll. Available: $%s, Requested stake: $%s"
+                            .formatted(availableBankroll.setScale(2, RoundingMode.HALF_UP), 
+                                       stake.setScale(2, RoundingMode.HALF_UP)));
         }
 
         Bet bet = new Bet(
@@ -107,6 +198,19 @@ public class LeagueService {
         bet.setUser(user);
 
         return betRepository.save(bet);
+    }
+    
+    /**
+     * Calculate total settled profit for a user in a league
+     */
+    private BigDecimal calculateUserSettledProfit(Long leagueId, Long userId) {
+        return betRepository.findByLeagueIdAndUserIdOrderByCreatedAtDesc(leagueId, userId)
+                .stream()
+                .filter(b -> b.getStatus() != BetStatus.PENDING)
+                .map(this::calculateBetProfit)
+                .filter(Objects::nonNull)
+                .map(this::safe)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public Bet settleBet(Long betId, BetStatus status, BigDecimal resultProfitOverride) {
@@ -130,10 +234,9 @@ public class LeagueService {
             Long userId,
             String userName,
             BigDecimal settledProfit,
-            BigDecimal openExposure,
+            BigDecimal pendingStakes,
             BigDecimal currentBankroll,
-            BigDecimal totalStaked,
-            double roi
+            BigDecimal potentialBalance
     ) {}
 
     public List<StandingsRow> computeStandings(League league) {
@@ -162,33 +265,33 @@ public class LeagueService {
                             .map(this::safe)
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-                    BigDecimal openExposure = userBets.stream()
+                    // Pending stakes = sum of all pending bet stakes
+                    List<Bet> pendingBets = userBets.stream()
                             .filter(bet -> !isSettledAsOf(bet, asOf))
+                            .toList();
+
+                    BigDecimal pendingStakes = pendingBets.stream()
                             .map(Bet::getStake)
                             .map(this::safe)
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-                    BigDecimal totalStaked = userBets.stream()
-                            .map(Bet::getStake)
-                            .map(this::safe)
+                    BigDecimal currentBankroll = leagueStarting.add(settledProfit).subtract(pendingStakes);
+
+                    // Potential balance = what they'd have if all pending bets won
+                    // If a bet wins, they get stake * odds back
+                    BigDecimal potentialWinnings = pendingBets.stream()
+                            .map(bet -> safe(bet.getStake()).multiply(safe(bet.getOdds())))
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-                    BigDecimal currentBankroll = leagueStarting.add(settledProfit).subtract(openExposure);
-
-                    double roi = BigDecimal.ZERO.compareTo(totalStaked) == 0
-                            ? 0.0
-                            : settledProfit.divide(totalStaked, 6, RoundingMode.HALF_UP)
-                            .multiply(BigDecimal.valueOf(100))
-                            .doubleValue();
+                    BigDecimal potentialBalance = currentBankroll.add(potentialWinnings);
 
                     return new StandingsRow(
                             user.getId(),
-                            user.getDisplayName(),
+                            user.getUsername(),
                             settledProfit,
-                            openExposure,
+                            pendingStakes,
                             currentBankroll,
-                            totalStaked,
-                            roi
+                            potentialBalance
                     );
                 })
                 .sorted(Comparator.comparing(StandingsRow::currentBankroll).reversed())

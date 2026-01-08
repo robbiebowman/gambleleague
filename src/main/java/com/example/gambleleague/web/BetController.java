@@ -24,7 +24,7 @@ public class BetController {
 
     @PostMapping("/{betId}/settle")
     public ResponseEntity<Bet> settleBet(
-            @PathVariable Long betId,
+            @PathVariable("betId") Long betId,
             @RequestBody SettleBetRequest request) {
         Bet bet = leagueService.settleBet(betId, request.status(), request.resultProfitOverride());
         return ResponseEntity.ok(bet);
